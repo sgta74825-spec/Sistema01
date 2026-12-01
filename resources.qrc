@@ -1,0 +1,5 @@
+<RCC>
+    <qresource prefix="/audio">
+        <file alias="login_ambient.wav">login_ambient.wav</file>
+    </qresource>
+</RCC>
