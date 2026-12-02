@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071318">
+  <meta name="description" content="Sistema de gestión de compras, proveedores e inventario.">
+  <title>Sistema de Compras | Gestión de abastecimiento</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./supabase-config.js"></script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <main id="login-screen" class="login-shell">
+    <section class="login-showcase" aria-label="Sistema de compras">
+      <div class="showcase-orb orb-one"></div>
+      <div class="showcase-orb orb-two"></div>
+      <div class="showcase-grid"></div>
+      <div class="showcase-content">
+        <div class="brand-mark"><span class="brand-symbol">C</span><span>COMPRAS <small>OPERACIONES</small></span></div>
+        <div class="showcase-copy">
+          <p class="eyebrow">GESTIÓN DE ABASTECIMIENTO</p>
+          <h1>Sistema de compras</h1>
+          <p>Coordina proveedores, órdenes e inventario con visibilidad en cada paso.</p>
+        </div>
+        <div class="flow-preview" aria-label="Flujo de compra">
+          <span><i>01</i> Proveedor</span><b></b><span><i>02</i> Orden</span><b></b><span><i>03</i> Recepción</span>
+        </div>
+      </div>
+      <div class="showcase-footer"><span>ABASTECIMIENTO · INVENTARIO · CONTROL</span><span class="live-dot">SISTEMA DE COMPRAS</span></div>
+    </section>
+
+    <section class="login-panel">
+      <form id="login-form" class="login-card">
+        <div class="mobile-brand brand-mark"><span class="brand-symbol">C</span><span>COMPRAS <small>OPERACIONES</small></span></div>
+        <p class="eyebrow">PORTAL DE OPERACIONES</p>
+        <h2>Iniciar sesión</h2>
+        <p class="muted">Ingresa para administrar proveedores, órdenes y existencias.</p>
+
+        <label class="field">
+          <span>Correo electrónico</span>
+          <input id="login-email" name="email" type="email" autocomplete="username" placeholder="tu-correo@ejemplo.com" required>
+        </label>
+        <label class="field">
+          <span>Contraseña</span>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Tu contraseña" required>
+        </label>
+        <button id="show-recovery" class="text-button login-recovery" type="button">¿Olvidaste tu contraseña?</button>
+        <p id="login-message" class="form-message" role="status" aria-live="polite"></p>
+        <button id="login-submit" class="button button-primary button-wide" type="submit">Entrar a compras y proveedores <span aria-hidden="true">→</span></button>
+        <button id="show-signup" class="text-button login-account-action" type="button">Crear mi cuenta</button>
+        <div class="auth-divider"><span>O continúa con</span></div>
+        <div class="auth-provider-buttons">
+          <button id="google-login" class="auth-provider-button" data-label="Google / Gmail" type="button"><span class="provider-mark" aria-hidden="true">G</span><span class="provider-label">Google / Gmail</span></button>
+          <button id="activate-email" class="auth-provider-button" type="button"><span class="provider-mark" aria-hidden="true">@</span><span class="provider-label">Activar por correo</span></button>
+        </div>
+
+        <div class="audio-controls">
+          <button id="music-toggle" class="music-toggle" type="button" aria-pressed="false" title="Reproducir música ambiental">♫ <span>Música de fondo</span></button>
+          <label class="volume-control" for="music-volume"><span class="sr-only">Volumen de música</span><input id="music-volume" type="range" min="0" max="100" value="85"><output id="music-volume-value">85%</output></label>
+        </div>
+        <p class="login-note">El acceso se administra de forma segura mediante Supabase.</p>
+      </form>
+    </section>
+  </main>
+
+  <dialog id="signup-dialog" class="edit-dialog" aria-labelledby="signup-title">
+    <form id="signup-form" class="stack-form">
+      <div class="panel-heading"><div><p class="eyebrow">NUEVA CUENTA</p><h2 id="signup-title">Crear mi cuenta</h2></div><button id="signup-close" class="dialog-close" type="button" aria-label="Cerrar">×</button></div>
+      <p class="muted">Después de confirmar tu correo, podrás acceder. Puedes registrarte con Google o con correo y contraseña.</p>
+      <div id="signup-fields" class="stack-form">
+        <label class="field"><span>Correo electrónico <b>*</b></span><input name="email" type="email" autocomplete="email" required placeholder="tu-correo@ejemplo.com"></label>
+        <label class="field"><span>Contraseña <b>*</b></span><input name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="Mínimo 8 caracteres"></label>
+        <label class="field"><span>Confirmar contraseña <b>*</b></span><input name="password_confirmation" type="password" autocomplete="new-password" minlength="8" required placeholder="Escribe la contraseña otra vez"></label>
+      </div>
+      <div id="signup-verification" class="stack-form" hidden>
+        <p class="muted">Escribe el código de seis dígitos que recibas. Si el correo trae un enlace, ábrelo para confirmar.</p>
+        <label class="field"><span>Código de confirmación <b>*</b></span><input name="signup_token" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="000000" disabled></label>
+        <button id="signup-resend" class="text-button" type="button" hidden>Reenviar código</button>
+      </div>
+      <p id="signup-message" class="form-message" role="status" aria-live="polite"></p>
+      <div class="form-actions"><button id="signup-submit" class="button button-primary" type="submit">Crear cuenta</button><button id="signup-cancel" class="button button-quiet" type="button">Cancelar</button></div>
+      <div class="auth-divider"><span>O regístrate con</span></div>
+      <div class="auth-provider-buttons signup-provider-buttons">
+        <button id="signup-google-login" class="auth-provider-button" data-label="Continuar con Google" type="button"><span class="provider-mark" aria-hidden="true">G</span><span class="provider-label">Continuar con Google</span></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="activation-dialog" class="edit-dialog" aria-labelledby="activation-title">
+    <form id="activation-form" class="stack-form">
+      <div class="panel-heading"><div><p class="eyebrow">VERIFICACIÓN DE CORREO</p><h2 id="activation-title">Activar cuenta</h2></div><button id="activation-close" class="dialog-close" type="button" aria-label="Cerrar">×</button></div>
+      <p class="muted">Escribe el correo usado al crear la cuenta. Si está pendiente de confirmación, te enviaremos un código.</p>
+      <label class="field"><span>Correo electrónico <b>*</b></span><input id="activation-email" name="email" type="email" autocomplete="email" required placeholder="tu-correo@ejemplo.com"></label>
+      <div id="activation-code-fields" class="stack-form" hidden>
+        <label class="field"><span>Código de activación <b>*</b></span><input name="activation_token" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="000000" disabled></label>
+        <button id="activation-resend" class="text-button" type="button">Reenviar código</button>
+      </div>
+      <p id="activation-message" class="form-message" role="status" aria-live="polite"></p>
+      <div class="form-actions"><button id="activation-submit" class="button button-primary" type="submit">Enviar código</button><button id="activation-cancel" class="button button-quiet" type="button">Cancelar</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="recovery-dialog" class="edit-dialog" aria-labelledby="recovery-title">
+    <form id="recovery-form" class="stack-form">
+      <div class="panel-heading"><div><p class="eyebrow">RECUPERACIÓN SEGURA</p><h2 id="recovery-title">Restablecer contraseña</h2></div><button id="recovery-close" class="dialog-close" type="button" aria-label="Cerrar">×</button></div>
+      <p class="muted">Usa el código que recibas o abre el enlace de recuperación enviado a tu correo.</p>
+      <label class="field"><span>Correo electrónico <b>*</b></span><input id="recovery-email" name="email" type="email" autocomplete="email" required placeholder="tu-correo@ejemplo.com"></label>
+      <div id="recovery-code-fields" class="stack-form" hidden>
+        <label id="recovery-code-field" class="field"><span>Código recibido <b>*</b></span><input name="recovery_token" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="000000" disabled></label>
+        <button id="recovery-resend" class="text-button" type="button" hidden>Reenviar código</button>
+        <label class="field"><span>Nueva contraseña <b>*</b></span><input name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="Mínimo 8 caracteres" disabled></label>
+        <label class="field"><span>Confirmar contraseña <b>*</b></span><input name="password_confirmation" type="password" autocomplete="new-password" minlength="8" required placeholder="Escribe la contraseña otra vez" disabled></label>
+      </div>
+      <p id="recovery-message" class="form-message" role="status" aria-live="polite"></p>
+      <div class="form-actions"><button id="recovery-submit" class="button button-primary" type="submit">Enviar código</button><button id="recovery-cancel" class="button button-quiet" type="button">Cancelar</button></div>
+    </form>
+  </dialog>
+
+  <div id="app-screen" class="app-shell" hidden>
+    <aside class="sidebar">
+      <a class="brand-mark sidebar-brand" href="#" aria-label="Sistema de compras, inicio"><span class="brand-symbol">C</span><span>COMPRAS <small>OPERACIONES</small></span></a>
+      <p class="nav-caption">GESTIÓN</p>
+      <nav class="main-nav" aria-label="Navegación principal">
+        <button class="nav-link active" type="button" data-page="dashboard"><span class="nav-icon">⌂</span>Inicio</button>
+        <button class="nav-link" type="button" data-page="suppliers"><span class="nav-icon">♧</span>Proveedores</button>
+        <button class="nav-link" type="button" data-page="products"><span class="nav-icon">▦</span>Productos</button>
+        <button class="nav-link" type="button" data-page="orders"><span class="nav-icon">▤</span>Órdenes</button>
+        <button class="nav-link" type="button" data-page="receiving"><span class="nav-icon">↧</span>Recepción</button>
+        <button class="nav-link" type="button" data-page="reports"><span class="nav-icon">◫</span>Reportes</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-status"><span class="status-pulse"></span><span id="sidebar-status-label">Datos sincronizados</span></div>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">SISTEMA DE COMPRAS <span>/</span> OPERACIONES</p>
+          <h1 id="page-title">Centro de abastecimiento</h1>
+          <p id="page-subtitle" class="muted">Seguimiento de compras, proveedores y existencias.</p>
+        </div>
+        <div class="topbar-actions">
+          <button id="app-music-toggle" class="music-toggle" type="button" aria-pressed="false" title="Reproducir o pausar música ambiental">♫ <span>Música</span></button>
+          <span class="system-status"><span class="status-pulse"></span><span id="system-status-label">SISTEMA ACTIVO</span></span>
+          <div class="account-control">
+            <button id="account-menu-toggle" class="user-chip" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="account-menu" aria-label="Opciones de cuenta">
+              <span class="user-avatar" aria-hidden="true">U</span><span id="user-name">Usuario</span><span class="account-menu-caret" aria-hidden="true">⌄</span>
+            </button>
+            <div id="account-menu" class="account-menu-popover" hidden>
+              <button id="add-google-account" class="account-menu-item" data-label="Agregar otra cuenta de Google" type="button">
+                <span class="provider-mark" aria-hidden="true">G</span><span class="provider-label">Agregar otra cuenta de Google</span>
+              </button>
+              <button id="logout-button" class="account-menu-item account-menu-logout" type="button"><span aria-hidden="true">↪</span> Cerrar sesión</button>
+            </div>
+          </div>
+        </div>
+      </header>
+      <div id="app-message" class="app-message" role="status" aria-live="polite" hidden></div>
+      <div id="demo-notice" class="demo-notice" role="note" hidden><span>Modo de prueba local: puedes editar los datos de ejemplo; se guardan solo en este navegador.</span><button id="demo-reset" type="button">Restablecer datos</button></div>
+
+      <section id="page-dashboard" class="page-section">
+        <div class="section-heading"><div><p class="eyebrow">VISTA GENERAL</p><h2>Resumen operativo</h2></div></div>
+        <div class="stat-grid">
+          <article class="stat-card stat-green"><div class="stat-card-heading"><div class="stat-icon">▤</div><p>Compras totales</p></div><strong id="stat-total">RD$ 0.00</strong><small>Valor de las órdenes</small></article>
+          <article class="stat-card stat-blue"><div class="stat-card-heading"><div class="stat-icon">♧</div><p>Proveedores</p></div><strong id="stat-suppliers">0</strong><small>En el directorio</small></article>
+          <article class="stat-card stat-amber"><div class="stat-card-heading"><div class="stat-icon">◷</div><p>Pendientes</p></div><strong id="stat-pending">0</strong><small>Por recibir</small></article>
+          <article class="stat-card stat-mint"><div class="stat-card-heading"><div class="stat-icon">✓</div><p>Recibidas</p></div><strong id="stat-received">0</strong><small>Mercancía ingresada</small></article>
+        </div>
+        <article class="panel-card">
+          <div class="panel-heading"><div><p class="eyebrow">ACTIVIDAD RECIENTE</p><h3>Últimas órdenes</h3></div><button class="text-button" type="button" data-go="orders">Ver todas <span aria-hidden="true">→</span></button></div>
+          <div class="table-wrap"><table><thead><tr><th>Orden</th><th>Proveedor</th><th>ITBIS 18%</th><th>Total RD$</th><th>Estado</th></tr></thead><tbody id="recent-orders"></tbody></table></div>
+          <p id="recent-empty" class="empty-state" hidden>Aún no hay órdenes registradas.</p>
+        </article>
+        <article class="panel-card supply-route" aria-label="Ruta de abastecimiento">
+          <div class="panel-heading"><div><p class="eyebrow">RUTA DE ABASTECIMIENTO</p></div><span class="route-caption">SEGUIMIENTO OPERATIVO</span></div>
+          <ol class="supply-steps">
+            <li><span class="supply-step-icon" aria-hidden="true">▤</span><span>Solicitud</span></li>
+            <li class="supply-step-focus"><span class="supply-step-icon" aria-hidden="true">▤</span><span>Orden</span></li>
+            <li><span class="supply-step-icon" aria-hidden="true">⌂</span><span>Recepción</span></li>
+            <li><span class="supply-step-icon" aria-hidden="true">▦</span><span>Inventario</span></li>
+          </ol>
+        </article>
+      </section>
+
+      <section id="page-suppliers" class="page-section" hidden>
+        <div class="section-heading"><div><p class="eyebrow">DIRECTORIO</p><h2>Proveedores</h2><p class="muted">Administra las empresas y sus contactos.</p></div></div>
+        <div class="content-grid">
+          <article class="panel-card form-card"><div class="panel-heading"><div><p class="eyebrow">REGISTRO</p><h3 id="supplier-form-title">Nuevo proveedor</h3></div></div>
+            <form id="supplier-form" class="stack-form">
+              <label class="field"><span>Empresa <b>*</b></span><input name="company" required maxlength="120" placeholder="Nombre de la empresa"></label>
+              <label class="field"><span>RNC <b>*</b></span><input name="rnc" required maxlength="20" placeholder="Ej. 131-55443-1"></label>
+              <label class="field"><span>Persona de contacto</span><input name="contact" maxlength="120" placeholder="Nombre de contacto"></label>
+              <label class="field"><span>Teléfono</span><input name="phone" maxlength="40" placeholder="809-000-0000"></label>
+              <div class="form-actions"><button class="button button-primary" type="submit">Guardar proveedor</button><button id="supplier-cancel" class="button button-quiet" type="button" hidden>Cancelar</button></div>
+            </form>
+          </article>
+          <article class="panel-card data-card"><div class="panel-heading"><div><p class="eyebrow">LISTADO</p><h3>Empresas registradas</h3></div><span id="supplier-count" class="count-pill">0</span></div>
+            <div class="table-wrap"><table><thead><tr><th>Empresa</th><th>RNC</th><th>Contacto</th><th>Teléfono</th><th></th></tr></thead><tbody id="supplier-rows"></tbody></table></div>
+            <p id="supplier-empty" class="empty-state" hidden>No hay proveedores todavía. Registra el primero.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="page-products" class="page-section" hidden>
+        <div class="section-heading"><div><p class="eyebrow">CATÁLOGO E INVENTARIO</p><h2>Productos</h2><p class="muted">Consulta costos y existencias actuales.</p></div></div>
+        <div class="content-grid">
+          <article class="panel-card form-card"><div class="panel-heading"><div><p class="eyebrow">CATÁLOGO</p><h3 id="product-form-title">Nuevo producto</h3></div></div>
+            <form id="product-form" class="stack-form">
+              <label class="field"><span>Código <b>*</b></span><input name="code" required maxlength="50" placeholder="Ej. PROD-04"></label>
+              <label class="field"><span>Nombre <b>*</b></span><input name="name" required maxlength="120" placeholder="Descripción del producto"></label>
+              <label class="field"><span>Costo unitario (RD$) <b>*</b></span><input name="unit_cost" type="number" min="0.01" step="0.01" required></label>
+              <label class="field"><span>Existencia <b>*</b></span><input name="stock" type="number" min="0" step="1" value="0" required></label>
+              <div class="form-actions"><button class="button button-primary" type="submit">Guardar producto</button><button id="product-cancel" class="button button-quiet" type="button" hidden>Cancelar</button></div>
+            </form>
+          </article>
+          <article class="panel-card data-card"><div class="panel-heading"><div><p class="eyebrow">INVENTARIO</p><h3>Productos registrados</h3></div><span id="product-count" class="count-pill">0</span></div>
+            <div class="table-wrap"><table><thead><tr><th>Código</th><th>Producto</th><th>Costo</th><th>Existencia</th><th></th></tr></thead><tbody id="product-rows"></tbody></table></div>
+            <p id="product-empty" class="empty-state" hidden>No hay productos todavía. Registra el primero.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="page-orders" class="page-section" hidden>
+        <div class="section-heading"><div><p class="eyebrow">ABASTECIMIENTO</p><h2>Órdenes de compra</h2><p class="muted">El ITBIS se calcula automáticamente al 18%.</p></div></div>
+        <article class="panel-card order-form-card"><div class="panel-heading"><div><p class="eyebrow">NUEVA ORDEN</p><h3>Crear orden de compra</h3></div></div>
+          <form id="order-form" class="order-form">
+            <label class="field"><span>Código de orden <b>*</b></span><input name="code" required maxlength="50" placeholder="OC-005"></label>
+            <label class="field"><span>Proveedor <b>*</b></span><select name="supplier_id" required></select></label>
+            <label class="field"><span>Producto <b>*</b></span><select name="product_id" required></select></label>
+            <label class="field"><span>Cantidad <b>*</b></span><input name="quantity" type="number" min="1" max="10000" value="1" required></label>
+            <div class="calculation"><span>Subtotal <strong id="order-subtotal">RD$ 0.00</strong></span><span>ITBIS (18%) <strong id="order-tax">RD$ 0.00</strong></span><span>Total <strong id="order-total">RD$ 0.00</strong></span></div>
+            <button class="button button-primary" type="submit">Generar orden</button>
+          </form>
+        </article>
+        <article class="panel-card table-panel"><div class="panel-heading"><div><p class="eyebrow">REGISTRO</p><h3>Órdenes registradas</h3></div><span id="order-count" class="count-pill">0</span></div>
+          <div class="table-wrap"><table><thead><tr><th>Orden</th><th>Proveedor</th><th>Subtotal</th><th>ITBIS</th><th>Total</th><th>Estado</th><th></th></tr></thead><tbody id="order-rows"></tbody></table></div>
+          <p id="order-empty" class="empty-state" hidden>No hay órdenes registradas todavía.</p>
+        </article>
+      </section>
+
+      <section id="page-receiving" class="page-section" hidden>
+        <div class="section-heading"><div><p class="eyebrow">CONTROL DE INVENTARIO</p><h2>Recepción de mercancía</h2><p class="muted">Al recibir una orden, sus unidades se suman al inventario una sola vez.</p></div></div>
+        <article class="panel-card table-panel"><div class="panel-heading"><div><p class="eyebrow">ESTADOS Y EXISTENCIAS</p><h3>Seguimiento de órdenes</h3></div></div>
+          <div class="table-wrap"><table><thead><tr><th>Orden</th><th>Proveedor</th><th>Total</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="receiving-rows"></tbody></table></div>
+          <p id="receiving-empty" class="empty-state" hidden>No hay órdenes por mostrar.</p>
+        </article>
+      </section>
+
+      <section id="page-reports" class="page-section" hidden>
+        <div class="section-heading"><div><p class="eyebrow">ANÁLISIS</p><h2>Compras por proveedor</h2><p class="muted">Distribución del valor total de las órdenes registradas.</p></div></div>
+        <article class="panel-card table-panel"><div class="panel-heading"><div><p class="eyebrow">REPORTE</p><h3>Participación por empresa</h3></div></div>
+          <div class="table-wrap"><table><thead><tr><th>Proveedor</th><th>Órdenes</th><th>Total comprado</th><th>Participación</th></tr></thead><tbody id="report-rows"></tbody></table></div>
+          <p id="report-empty" class="empty-state" hidden>No hay proveedores para mostrar.</p>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="order-dialog" class="edit-dialog">
+    <form id="order-edit-form" class="stack-form">
+      <div class="panel-heading"><div><p class="eyebrow">EDICIÓN</p><h2>Editar orden</h2></div><button id="order-dialog-close" class="dialog-close" type="button" aria-label="Cerrar">×</button></div>
+      <input name="id" type="hidden">
+      <label class="field"><span>Código <b>*</b></span><input name="code" required maxlength="50"></label>
+      <label class="field"><span>Proveedor <b>*</b></span><select name="supplier_id" required></select></label>
+      <label class="field"><span>Producto <b>*</b></span><select name="product_id" required></select></label>
+      <label class="field"><span>Cantidad <b>*</b></span><input name="quantity" type="number" min="1" max="10000" required></label>
+      <div class="form-actions"><button class="button button-primary" type="submit">Guardar cambios</button><button id="order-dialog-cancel" class="button button-quiet" type="button">Cancelar</button></div>
+    </form>
+  </dialog>
+
+  <audio id="login-audio" src="./login_ambient.wav" loop preload="auto"></audio>
+</body>
+</html>
