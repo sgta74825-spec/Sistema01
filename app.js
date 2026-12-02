@@ -16,8 +16,6 @@ let currentUser = null;
 let activeUserId = null;
 let registrationInProgress = false;
 let providerLoginInProgress = false;
-let signupPhase = "credentials";
-let activationPhase = "email";
 let recoveryPhase = "request";
 let authCallbackType = new URLSearchParams(window.location.hash.slice(1)).get("type")
   || new URLSearchParams(window.location.search).get("type");
@@ -678,7 +676,6 @@ $("#login-form").addEventListener("submit", async event => {
 
 $("#show-signup").addEventListener("click", () => {
   $("#signup-form").reset();
-  setSignupPhase("credentials");
   setMessage(
     $("#signup-message"),
     supabase ? "" : "El registro de cuentas reales requiere configurar Supabase. Consulta README.md.",
@@ -689,17 +686,6 @@ $("#show-signup").addEventListener("click", () => {
 
 $("#signup-close").addEventListener("click", () => $("#signup-dialog").close());
 $("#signup-cancel").addEventListener("click", () => $("#signup-dialog").close());
-
-function setSignupPhase(phase) {
-  signupPhase = phase;
-  const verifying = phase === "verification";
-  $("#signup-fields").hidden = verifying;
-  $("#signup-verification").hidden = !verifying;
-  $("#signup-resend").hidden = !verifying;
-  $("#signup-fields").querySelectorAll("input").forEach(input => { input.disabled = verifying; });
-  $("#signup-verification").querySelectorAll("input").forEach(input => { input.disabled = !verifying; });
-  $("#signup-submit").textContent = verifying ? "Confirmar correo" : "Crear cuenta";
-}
 
 function setRecoveryPhase(phase) {
   recoveryPhase = phase;
@@ -713,7 +699,7 @@ function setRecoveryPhase(phase) {
     input.disabled = !enteringPassword;
   });
   $("#recovery-email").readOnly = enteringPassword;
-  $("#recovery-submit").textContent = enteringPassword ? "Actualizar contraseña" : "Enviar código";
+  $("#recovery-submit").textContent = enteringPassword ? "Actualizar contraseña" : "Enviar instrucciones";
 }
 
 $("#signup-form").addEventListener("submit", async event => {
@@ -726,56 +712,43 @@ $("#signup-form").addEventListener("submit", async event => {
   const button = $("#signup-submit");
   const email = form.elements.email.value.trim();
   setMessage($("#signup-message"), "");
-  setBusy(button, true, signupPhase === "credentials" ? "Creando cuenta..." : "Verificando código...");
+  setBusy(button, true, "Creando cuenta...");
   registrationInProgress = true;
   try {
-    if (signupPhase === "credentials") {
-      const password = form.elements.password.value;
-      if (password !== form.elements.password_confirmation.value) {
-        setMessage($("#signup-message"), "Las contraseñas no coinciden.", "");
-        return;
-      }
-      const { data: signupData, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: { emailRedirectTo: getAuthRedirectUrl() }
-      });
-      if (error) throw error;
-      if (signupData.session) {
-        if (signupData.user?.email_confirmed_at) {
-          $("#signup-dialog").close();
-          form.reset();
-          setSignupPhase("credentials");
-          await enterApp(signupData.user);
-          return;
-        }
-        const { error: signOutError } = await supabase.auth.signOut({ scope: "local" });
-        if (signOutError) throw signOutError;
-        $("#signup-dialog").close();
-        form.reset();
-        setSignupPhase("credentials");
-        setMessage(
-          $("#login-message"),
-          "La cuenta se creó sin pedir confirmación por código. Activa Confirm email en Supabase para exigir la verificación del correo.",
-          "info"
-        );
-        return;
-      }
-      setSignupPhase("verification");
-      setMessage($("#signup-message"), `Enviamos la confirmación a ${email}. Introduce el código si recibes uno, o abre el enlace del correo.`, "success");
+    const password = form.elements.password.value;
+    if (password !== form.elements.password_confirmation.value) {
+      setMessage($("#signup-message"), "Las contraseñas no coinciden.", "");
       return;
     }
-    const { data: verificationData, error } = await supabase.auth.verifyOtp({
+    const { data: signupData, error } = await supabase.auth.signUp({
       email,
-      token: form.elements.signup_token.value.trim(),
-      type: "signup"
+      password,
+      options: { emailRedirectTo: getAuthRedirectUrl() }
     });
     if (error) throw error;
-    if (!verificationData.user) throw new Error("La confirmación no devolvió la cuenta. Inicia sesión para continuar.");
-    $("#signup-dialog").close();
-    form.reset();
-    setSignupPhase("credentials");
-    await enterApp(verificationData.user);
+    if (signupData.session && signupData.user?.email_confirmed_at) {
+      $("#signup-dialog").close();
+      form.reset();
+      await enterApp(signupData.user);
+      return;
+    }
+    if (signupData.session) {
+      const { error: signOutError } = await supabase.auth.signOut({ scope: "local" });
+      if (signOutError) throw signOutError;
+      $("#signup-dialog").close();
+      form.reset();
+      setMessage(
+        $("#login-message"),
+        "La cuenta se creó, pero este proyecto no exigió confirmar el correo. Activa Confirm email en Supabase para proteger el acceso.",
+        "info"
+      );
+      return;
+    }
+    setMessage(
+      $("#signup-message"),
+      `Cuenta creada. Enviamos un enlace de confirmación a ${email}; ábrelo para activar la cuenta.`,
+      "success"
+    );
   } catch (error) {
     setMessage($("#signup-message"), explainError(error, "No se pudo crear la cuenta"), "");
   } finally {
@@ -784,46 +757,9 @@ $("#signup-form").addEventListener("submit", async event => {
   }
 });
 
-$("#signup-resend").addEventListener("click", async event => {
-  const form = $("#signup-form");
-  const emailInput = form.elements.email;
-  if (!supabase || !emailInput.checkValidity()) {
-    emailInput.reportValidity();
-    return;
-  }
-  const email = emailInput.value.trim();
-  const button = event.currentTarget;
-  setMessage($("#signup-message"), "");
-  setBusy(button, true, "Enviando...");
-  try {
-    const { error } = await supabase.auth.resend({
-      type: "signup",
-      email,
-      options: { emailRedirectTo: getAuthRedirectUrl() }
-    });
-    if (error) throw error;
-    form.elements.signup_token.value = "";
-    setMessage($("#signup-message"), `Solicitamos un nuevo correo de confirmación para ${email}. Revisa también la carpeta de spam.`, "success");
-  } catch (error) {
-    setMessage($("#signup-message"), explainError(error, "No se pudo reenviar el código"), "");
-  } finally {
-    setBusy(button, false);
-  }
-});
-
-function setActivationPhase(phase) {
-  activationPhase = phase;
-  const verifying = phase === "verification";
-  $("#activation-code-fields").hidden = !verifying;
-  $("#activation-email").readOnly = verifying;
-  $("#activation-form").elements.activation_token.disabled = !verifying;
-  $("#activation-submit").textContent = verifying ? "Confirmar correo" : "Enviar código";
-}
-
 $("#activate-email").addEventListener("click", () => {
   const form = $("#activation-form");
   form.reset();
-  setActivationPhase("email");
   $("#activation-email").value = $("#login-email").value.trim();
   setMessage($("#activation-message"), "");
   $("#activation-dialog").showModal();
@@ -833,7 +769,6 @@ $("#activate-email").addEventListener("click", () => {
 function closeActivationDialog() {
   $("#activation-dialog").close();
   $("#activation-form").reset();
-  setActivationPhase("email");
   setMessage($("#activation-message"), "");
 }
 
@@ -854,57 +789,9 @@ $("#activation-form").addEventListener("submit", async event => {
   }
   const email = emailInput.value.trim();
   const button = $("#activation-submit");
-  const resendButton = $("#activation-resend");
   setMessage($("#activation-message"), "");
-  setBusy(button, true, activationPhase === "email" ? "Enviando código..." : "Verificando...");
-  resendButton.disabled = true;
+  setBusy(button, true, "Enviando enlace...");
   registrationInProgress = true;
-  try {
-    if (activationPhase === "email") {
-      const { error } = await supabase.auth.resend({
-        type: "signup",
-        email,
-        options: { emailRedirectTo: getAuthRedirectUrl() }
-      });
-      if (error) throw error;
-      setActivationPhase("verification");
-      setMessage($("#activation-message"), `Si ${email} tiene una cuenta pendiente, enviamos un nuevo código. Revisa también la carpeta de spam.`, "success");
-      return;
-    }
-
-    const { data: verificationData, error } = await supabase.auth.verifyOtp({
-      email,
-      token: form.elements.activation_token.value.trim(),
-      type: "signup"
-    });
-    if (error) throw error;
-    if (!verificationData.user) throw new Error("La confirmación no devolvió la cuenta. Inicia sesión para continuar.");
-    closeActivationDialog();
-    await enterApp(verificationData.user);
-  } catch (error) {
-    setMessage($("#activation-message"), explainError(error, activationPhase === "email" ? "No se pudo enviar el código" : "No se pudo activar la cuenta"), "");
-  } finally {
-    registrationInProgress = false;
-    setBusy(button, false);
-    resendButton.disabled = false;
-  }
-});
-
-$("#activation-resend").addEventListener("click", async event => {
-  if (!supabase) {
-    setMessage($("#activation-message"), "La activación por correo requiere configurar Supabase. Consulta README.md.", "info");
-    return;
-  }
-  const emailInput = $("#activation-email");
-  if (!emailInput.checkValidity()) {
-    emailInput.reportValidity();
-    return;
-  }
-  const email = emailInput.value.trim();
-  const button = event.currentTarget;
-  setMessage($("#activation-message"), "");
-  setBusy(button, true, "Enviando...");
-  $("#activation-submit").disabled = true;
   try {
     const { error } = await supabase.auth.resend({
       type: "signup",
@@ -912,13 +799,16 @@ $("#activation-resend").addEventListener("click", async event => {
       options: { emailRedirectTo: getAuthRedirectUrl() }
     });
     if (error) throw error;
-    $("#activation-form").elements.activation_token.value = "";
-    setMessage($("#activation-message"), `Solicitamos un nuevo código para ${email}. Revisa también la carpeta de spam.`, "success");
+    setMessage(
+      $("#activation-message"),
+      `Si ${email} tiene una cuenta pendiente, enviamos un enlace de activación. Revisa también la carpeta de spam.`,
+      "success"
+    );
   } catch (error) {
-    setMessage($("#activation-message"), explainError(error, "No se pudo reenviar el código"), "");
+    setMessage($("#activation-message"), explainError(error, "No se pudo enviar el enlace de activación"), "");
   } finally {
+    registrationInProgress = false;
     setBusy(button, false);
-    $("#activation-submit").disabled = false;
   }
 });
 
@@ -972,7 +862,7 @@ $("#recovery-form").addEventListener("submit", async event => {
     return;
   }
 
-  setBusy(button, true, recoveryPhase === "request" ? "Enviando código..." : "Actualizando...");
+  setBusy(button, true, recoveryPhase === "request" ? "Enviando correo..." : "Actualizando...");
   registrationInProgress = true;
   try {
     if (recoveryPhase === "request") {
@@ -981,7 +871,7 @@ $("#recovery-form").addEventListener("submit", async event => {
       });
       if (error) throw error;
       setRecoveryPhase("verification");
-      setMessage($("#recovery-message"), `Enviamos las instrucciones de recuperación a ${email}. Ingresa el código o abre el enlace que recibas.`, "success");
+      setMessage($("#recovery-message"), `Enviamos las instrucciones de recuperación a ${email}. Escribe aquí el código que recibas o abre el enlace.`, "success");
       return;
     }
 
@@ -1005,7 +895,7 @@ $("#recovery-form").addEventListener("submit", async event => {
     setRecoveryPhase("request");
     setMessage($("#login-message"), "Contraseña actualizada. Ya puedes iniciar sesión.", "success");
   } catch (error) {
-    setMessage($("#recovery-message"), explainError(error, recoveryPhase === "request" ? "No se pudo enviar el código" : "No se pudo actualizar la contraseña"), "");
+    setMessage($("#recovery-message"), explainError(error, recoveryPhase === "request" ? "No se pudo enviar el correo de recuperación" : "No se pudo actualizar la contraseña"), "");
   } finally {
     registrationInProgress = false;
     setBusy(button, false);
@@ -1030,7 +920,7 @@ $("#recovery-resend").addEventListener("click", async event => {
     $("#recovery-form").elements.recovery_token.value = "";
     setMessage($("#recovery-message"), `Solicitamos un nuevo correo de recuperación para ${email}. Revisa también la carpeta de spam.`, "success");
   } catch (error) {
-    setMessage($("#recovery-message"), explainError(error, "No se pudo reenviar el código"), "");
+    setMessage($("#recovery-message"), explainError(error, "No se pudo reenviar el correo de recuperación"), "");
   } finally {
     setBusy(button, false);
   }

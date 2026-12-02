@@ -52,7 +52,7 @@
         <div class="auth-divider"><span>O continúa con</span></div>
         <div class="auth-provider-buttons">
           <button id="google-login" class="auth-provider-button" data-label="Google / Gmail" type="button"><span class="provider-mark" aria-hidden="true">G</span><span class="provider-label">Google / Gmail</span></button>
-          <button id="activate-email" class="auth-provider-button" type="button"><span class="provider-mark" aria-hidden="true">@</span><span class="provider-label">Activar por correo</span></button>
+          <button id="activate-email" class="auth-provider-button" type="button"><span class="provider-mark" aria-hidden="true">@</span><span class="provider-label">Activar por enlace</span></button>
         </div>
 
         <div class="audio-controls">
@@ -67,16 +67,11 @@
   <dialog id="signup-dialog" class="edit-dialog" aria-labelledby="signup-title">
     <form id="signup-form" class="stack-form">
       <div class="panel-heading"><div><p class="eyebrow">NUEVA CUENTA</p><h2 id="signup-title">Crear mi cuenta</h2></div><button id="signup-close" class="dialog-close" type="button" aria-label="Cerrar">×</button></div>
-      <p class="muted">Después de confirmar tu correo, podrás acceder. Puedes registrarte con Google o con correo y contraseña.</p>
+      <p class="muted">Al crear tu cuenta, te enviaremos un enlace para confirmar tu correo. También puedes registrarte con Google.</p>
       <div id="signup-fields" class="stack-form">
         <label class="field"><span>Correo electrónico <b>*</b></span><input name="email" type="email" autocomplete="email" required placeholder="tu-correo@ejemplo.com"></label>
         <label class="field"><span>Contraseña <b>*</b></span><input name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="Mínimo 8 caracteres"></label>
         <label class="field"><span>Confirmar contraseña <b>*</b></span><input name="password_confirmation" type="password" autocomplete="new-password" minlength="8" required placeholder="Escribe la contraseña otra vez"></label>
-      </div>
-      <div id="signup-verification" class="stack-form" hidden>
-        <p class="muted">Escribe el código de seis dígitos que recibas. Si el correo trae un enlace, ábrelo para confirmar.</p>
-        <label class="field"><span>Código de confirmación <b>*</b></span><input name="signup_token" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="000000" disabled></label>
-        <button id="signup-resend" class="text-button" type="button" hidden>Reenviar código</button>
       </div>
       <p id="signup-message" class="form-message" role="status" aria-live="polite"></p>
       <div class="form-actions"><button id="signup-submit" class="button button-primary" type="submit">Crear cuenta</button><button id="signup-cancel" class="button button-quiet" type="button">Cancelar</button></div>
@@ -89,22 +84,18 @@
 
   <dialog id="activation-dialog" class="edit-dialog" aria-labelledby="activation-title">
     <form id="activation-form" class="stack-form">
-      <div class="panel-heading"><div><p class="eyebrow">VERIFICACIÓN DE CORREO</p><h2 id="activation-title">Activar cuenta</h2></div><button id="activation-close" class="dialog-close" type="button" aria-label="Cerrar">×</button></div>
-      <p class="muted">Escribe el correo usado al crear la cuenta. Si está pendiente de confirmación, te enviaremos un código.</p>
+      <div class="panel-heading"><div><p class="eyebrow">VERIFICACIÓN DE CORREO</p><h2 id="activation-title">Reenviar enlace de activación</h2></div><button id="activation-close" class="dialog-close" type="button" aria-label="Cerrar">×</button></div>
+      <p class="muted">Escribe el correo usado al crear la cuenta. Si está pendiente de confirmación, enviaremos un enlace.</p>
       <label class="field"><span>Correo electrónico <b>*</b></span><input id="activation-email" name="email" type="email" autocomplete="email" required placeholder="tu-correo@ejemplo.com"></label>
-      <div id="activation-code-fields" class="stack-form" hidden>
-        <label class="field"><span>Código de activación <b>*</b></span><input name="activation_token" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="000000" disabled></label>
-        <button id="activation-resend" class="text-button" type="button">Reenviar código</button>
-      </div>
       <p id="activation-message" class="form-message" role="status" aria-live="polite"></p>
-      <div class="form-actions"><button id="activation-submit" class="button button-primary" type="submit">Enviar código</button><button id="activation-cancel" class="button button-quiet" type="button">Cancelar</button></div>
+      <div class="form-actions"><button id="activation-submit" class="button button-primary" type="submit">Enviar enlace</button><button id="activation-cancel" class="button button-quiet" type="button">Cancelar</button></div>
     </form>
   </dialog>
 
   <dialog id="recovery-dialog" class="edit-dialog" aria-labelledby="recovery-title">
     <form id="recovery-form" class="stack-form">
       <div class="panel-heading"><div><p class="eyebrow">RECUPERACIÓN SEGURA</p><h2 id="recovery-title">Restablecer contraseña</h2></div><button id="recovery-close" class="dialog-close" type="button" aria-label="Cerrar">×</button></div>
-      <p class="muted">Usa el código que recibas o abre el enlace de recuperación enviado a tu correo.</p>
+      <p class="muted">Revisa el correo de recuperación. Si recibes un código, escríbelo aquí; si recibes un enlace, ábrelo para continuar.</p>
       <label class="field"><span>Correo electrónico <b>*</b></span><input id="recovery-email" name="email" type="email" autocomplete="email" required placeholder="tu-correo@ejemplo.com"></label>
       <div id="recovery-code-fields" class="stack-form" hidden>
         <label id="recovery-code-field" class="field"><span>Código recibido <b>*</b></span><input name="recovery_token" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="000000" disabled></label>
